@@ -31,3 +31,15 @@ Stopping the background shell that ran `npx vite` left its node child alive on t
 ## Never change the selection inside Fabric's `object:modified`
 
 Fabric fires `object:modified` from inside `endCurrentTransform`, and only clears the transform after the handler returns. Discarding the active selection there ends the same transform again, which fires `object:modified` again: infinite recursion, "Maximum call stack size exceeded", and the canvas breaks. It hit every group move or resize. The handler now runs its work in a `queueMicrotask`, after the transform is closed.
+
+## A picture scaled to exactly the target has see-through edges
+
+Resizing blends a picture's outermost pixels with the nothing beyond them, so a `fill` that ended exactly on the target's edge came out with a slightly see-through border (2026-12-29). It can't be seen on a dark page, only counted: the review reported "0% of it is see-through". `recipe.ts` runs every fill 2 px past each edge (`BLEED`). The editor's own Fill still ends exactly on the edge.
+
+## JSDOM reads a picture's data address letter by letter
+
+The first `npm run make` took over 2 minutes for nine targets, and nearly all of it was JSDOM parsing and writing data addresses for large pictures, not drawing. `headless.ts` swaps in an `Image` that hands the bytes to node-canvas, and the command draws each target's review picture once and shares it. That made it 12 seconds. Profile before blaming the canvas.
+
+## A Vite server used only to load modules still opens a port and shares a cache
+
+`createServer({middlewareMode:true, hmr:false})` still opened the live-reload WebSocket on port 24678, and still rebuilt `node_modules/.vite`. Two copies of `npm run make` at once printed "Port 24678 is already in use", and about one run in six died with `EPERM` renaming the cache folder (2026-12-29). It would have done the same beside an open editor. `scripts/make.mjs` turns off `ws`, the config file and `optimizeDeps`. It passed when run alone, so test a command with several copies at once.
