@@ -11,3 +11,4 @@
 - 2026-11-26 · Corner handles scale evenly along the diagonal (Shift still stretches freely) · `controls.ts`.
 - 2026-11-26 · App icon target (512 × 512): exports 512 and 184 PNGs and a Windows .ico holding 16–256 px; older saved projects gain it on open · `model.ts` outputs/addMissingTargets, `files.ts` packIco, `render.ts` boardFiles.
 - 2026-11-26 · Fixed: moving or resizing several selected layers crashed the page ("Maximum call stack size exceeded") · `Artboard.tsx`.
+- 2026-12-29 · Every picture from one command: a JSON recipe in, all the PNGs, the icon, a contact sheet, plain-word warnings and an editable project out · `recipe.ts`, `review.ts`, `headless.ts`, `scripts/make.mjs`.
